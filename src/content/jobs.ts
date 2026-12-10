@@ -7,13 +7,17 @@ export type Job = {
   slug: string;
   title: string;
   kind: string;
+  team: string;
+  location: string;
+  workplace: string;
+  /** One line for the roles list. */
+  summary: string;
   facts: { k: string; v: string }[];
   about: string[];
   responsibilities: string[];
   skills: string[];
   whoCanApply: string[];
   requirements: string[];
-  perks: string[];
   whatYouGet: string[];
 };
 
@@ -22,6 +26,10 @@ export const jobs: Job[] = [
     slug: "business-development-internship",
     title: "Business Development Internship",
     kind: "Internship",
+    team: "Sales & Business Development",
+    location: "Bengaluru",
+    workplace: "In office",
+    summary: "Research, target and open enterprise accounts for a Japanese multinational's India business, using ABM and AI-led outreach.",
     facts: [
       { k: "Location", v: "Bengaluru, in office" },
       { k: "Start date", v: "Immediately" },
@@ -61,7 +69,6 @@ export const jobs: Job[] = [
       "Currently pursuing or recently completed an MBA (Marketing/Business Analytics), BE/BTech, or MCA.",
       "Eagerness to learn, collaborate, and work in a fast-paced technology environment.",
     ],
-    perks: ["Certificate", "5 days a week", "Free snacks & beverages"],
     whatYouGet: [
       "Hands-on experience in modern B2B sales and Account-Based Marketing (ABM).",
       "Exposure to AI-powered sales intelligence, research, and business development tools.",
