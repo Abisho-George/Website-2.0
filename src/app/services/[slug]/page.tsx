@@ -14,6 +14,7 @@ import { services, getService, servicesFor, serviceHref } from "@/content/servic
 import { getGroup, groupHref as groupHrefFor } from "@/content/practices";
 import { useCasesForService } from "@/content/use-cases";
 import { serviceMeta } from "@/content/meta";
+import { WorkshopNote } from "@/components/site/WorkshopNote";
 import { enquiryFor } from "@/lib/enquiry";
 import { buildMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
@@ -134,6 +135,12 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
           </Reveal>
         </div>
       </Section>
+
+      {s.slug === "coaching-and-training" && (
+        <Section pad="tight">
+          <WorkshopNote />
+        </Section>
+      )}
 
       {/* use cases: two small cards and a way into the library */}
       {(own.length > 0 || related.length > 0) && (

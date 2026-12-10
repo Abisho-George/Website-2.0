@@ -13,6 +13,7 @@ import { HeroFrame } from "@/components/site/HeroFrame";
 import { ServiceGrid } from "@/components/site/ServiceGrid";
 import { ValueChain } from "@/components/site/ValueChain";
 import { UseCaseRail } from "@/components/site/UseCaseRail";
+import { WorkshopNote } from "@/components/site/WorkshopNote";
 import { practiceIconFor } from "@/components/icons/registry";
 import { pagedGroups, getGroup } from "@/content/practices";
 import { servicesFor, serviceHref, valueChain } from "@/content/services";
@@ -98,6 +99,7 @@ export default async function FamilyPage({ params }: { params: Promise<{ slug: s
             .
           </p>
         )}
+        {g.slug === "enablement" && <WorkshopNote className="mt-10" />}
       </Section>
 
       <UseCaseRail

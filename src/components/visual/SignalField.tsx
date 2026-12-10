@@ -189,7 +189,7 @@ export function SignalField({ className }: { className?: string }) {
   if (!sceneRef.current) sceneRef.current = makeScene();
   return (
     <div className={cn("relative", className)} aria-hidden>
-      <CanvasScene scene={sceneRef.current} data-signal-field className="absolute inset-0 h-full w-full" />
+      <CanvasScene scene={sceneRef.current} deferUntilLoad data-signal-field className="absolute inset-0 h-full w-full" />
       {/* Not `.eyebrow`: globals.css is unlayered, so its `display: inline-flex`
           outranks Tailwind's `hidden` and the labels would show on a phone,
           where the scene runs full-bleed behind the copy. */}

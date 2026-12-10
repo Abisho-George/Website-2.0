@@ -4,6 +4,7 @@ import { Bloom, FieldPlate } from "@/components/ui/Atmos";
 import { enquiryLabel } from "@/lib/enquiry";
 import { buildMetadata } from "@/lib/seo";
 import { insightsByDate } from "@/content/insights";
+import { LeadEvent } from "@/components/site/LeadEvent";
 
 export const metadata = buildMetadata({ title: "Thanks", path: "/contact/thanks", noIndex: true });
 
@@ -12,6 +13,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
   const isTwin = type === "gtm-ai-twin";
   return (
     <section className="relative flex min-h-[85vh] items-center pt-[var(--nav-h)]">
+      <LeadEvent type={type} />
       <FieldPlate />
       <div className="container-x relative py-20">
         <p className={`eyebrow mb-6 ${isTwin ? "text-ember-ink" : "text-ember"}`}>Received · {enquiryLabel(type ?? "")}</p>

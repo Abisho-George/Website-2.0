@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { submitEnquiry, type FormState } from "@/app/actions";
 import { site } from "@/content/site";
@@ -52,7 +53,13 @@ export function ContactForm({ defaultType = "gtm-ai-twin", tone = "ember" }: { d
       </div>
       <input type="hidden" name="source" value={pathname} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      {siteKey && <div className="cf-turnstile" data-sitekey={siteKey} data-theme="light" />}
+      {siteKey && (
+        <>
+          {/* Cloudflare's script finds the div below and renders the challenge in it */}
+          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
+          <div className="cf-turnstile" data-sitekey={siteKey} data-theme="light" />
+        </>
+      )}
       {state?.message && <p className="text-sm text-ember-ink">{state.message}</p>}
       {state?.failed && <DeliveryFailed values={v} />}
       <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">

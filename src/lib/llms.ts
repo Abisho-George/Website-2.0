@@ -34,6 +34,10 @@ export function llmsIndex() {
     for (const s of list) out.push(`- [${s.name}](${abs(serviceHref(s))}): ${plain(s.tagline)}. ${plain(s.what)}`);
     out.push("");
   }
+  // llms-full.txt opens with this index, so the section appears in both files
+  out.push(`## ${site.workshop.name}`, "");
+  out.push(`${site.workshop.name}: ${site.workshop.summary}`, "");
+  out.push(`- [${site.workshop.linkText}](${site.workshop.url}): the programme page on LeadStrategus.ai`, "");
   out.push("## Company", "");
   out.push(`- [About and founders](${abs("/about")}): who runs LeadStrategus and how the firm works`);
   out.push(`- [FAQ](${abs("/faq")}): common questions about engagements and the Lead Gen AI Twin`);

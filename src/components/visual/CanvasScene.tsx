@@ -28,6 +28,8 @@ type Props = {
   lowPowerWidth?: number;
   /** How far outside the viewport the scene keeps running. */
   rootMargin?: string;
+  /** Start only once the page has loaded and the browser is idle (for a hero scene). */
+  deferUntilLoad?: boolean;
 } & CanvasHTMLAttributes<HTMLCanvasElement>;
 
 /**
@@ -38,7 +40,7 @@ type Props = {
  * Scenes never call requestAnimationFrame; they subscribe to the one shared
  * ticker, so a page with several of them still has a single loop.
  */
-export function CanvasScene({ scene, lowPowerWidth = 700, rootMargin = "160px", ...rest }: Props) {
+export function CanvasScene({ scene, lowPowerWidth = 700, rootMargin = "160px", deferUntilLoad = false, ...rest }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef(scene);
   sceneRef.current = scene;
@@ -83,11 +85,7 @@ export function CanvasScene({ scene, lowPowerWidth = 700, rootMargin = "160px", 
       unsub = null;
     };
 
-    resize();
-
     const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
-
     const io = new IntersectionObserver(
       ([e]) => {
         onScreen = e.isIntersecting;
@@ -96,21 +94,45 @@ export function CanvasScene({ scene, lowPowerWidth = 700, rootMargin = "160px", 
       },
       { rootMargin },
     );
-    io.observe(canvas);
-
     const onVisibility = () => {
       if (document.visibilityState === "visible" && onScreen) run();
       else halt();
     };
-    document.addEventListener("visibilitychange", onVisibility);
+
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      resize();
+      ro.observe(canvas);
+      io.observe(canvas);
+      document.addEventListener("visibilitychange", onVisibility);
+    };
+
+    // a hero scene waits for the page's load event and then an idle moment,
+    // so drawing it never competes with the first paint or hydration
+    let idle: number | undefined;
+    const startWhenIdle = () => {
+      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      idle = ric ? ric(start, { timeout: 2000 }) : window.setTimeout(start, 200);
+    };
+    if (!deferUntilLoad) start();
+    else if (document.readyState === "complete") startWhenIdle();
+    else window.addEventListener("load", startWhenIdle, { once: true });
 
     return () => {
       halt();
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("load", startWhenIdle);
+      if (idle !== undefined) {
+        const cic = (window as Window & { cancelIdleCallback?: (h: number) => void }).cancelIdleCallback;
+        if (cic) cic(idle);
+        window.clearTimeout(idle);
+      }
     };
-  }, [lowPowerWidth, rootMargin]);
+  }, [lowPowerWidth, rootMargin, deferUntilLoad]);
 
   return <canvas ref={ref} aria-hidden {...rest} />;
 }

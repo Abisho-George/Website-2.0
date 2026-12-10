@@ -5,7 +5,7 @@ import { Breadcrumb } from "@/components/site/Blocks";
 import { ApplicationForm } from "@/components/site/ApplicationForm";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { jobs, getJob } from "@/content/jobs";
-import { buildMetadata, breadcrumbJsonLd, pageJsonLd } from "@/lib/seo";
+import { buildMetadata, breadcrumbJsonLd, jobPostingJsonLd, pageJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return jobs.map((j) => ({ slug: j.slug }));
@@ -45,7 +45,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   const path = `/careers/${j.slug}`;
   return (
     <>
-      <JsonLd data={[...pageJsonLd({ type: "WebPage", name: j.title, description: `${j.title} at LeadStrategus, ${j.location}. ${j.summary}`, path }), breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Careers", path: "/careers" }, { name: j.title, path }])]} />
+      <JsonLd data={[...pageJsonLd({ type: "WebPage", name: j.title, description: `${j.title} at LeadStrategus, ${j.location}. ${j.summary}`, path }), breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Careers", path: "/careers" }, { name: j.title, path }]), jobPostingJsonLd(j)]} />
       <section className="bg-paper pt-[var(--nav-h)]">
         <div className="container-x py-10 md:py-14">
           <Breadcrumb items={[{ label: "Careers", href: "/careers" }, { label: j.title }]} />

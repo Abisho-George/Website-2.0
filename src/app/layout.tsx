@@ -11,6 +11,7 @@ import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { PlaceholderToggle } from "@/components/site/PlaceholderToggle";
 import { ErrorReporter } from "@/components/site/ErrorReporter";
+import { Analytics } from "@/components/site/Analytics";
 import { showPlaceholders } from "@/lib/placeholders";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { buildMetadata, orgJsonLd } from "@/lib/seo";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <PlaceholderToggle />
         <ErrorReporter />
+        <Analytics />
       </body>
     </html>
   );

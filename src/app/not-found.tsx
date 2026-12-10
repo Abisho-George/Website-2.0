@@ -1,5 +1,14 @@
 import { Button } from "@/components/ui/Button";
 import { Bloom, FieldPlate } from "@/components/ui/Atmos";
+import type { Metadata } from "next";
+
+// Next.js adds its own robots "noindex" to a 404; robots: null drops the
+// site-wide "index, follow" this page would otherwise inherit, so only that
+// one noindex tag is left
+export const metadata: Metadata = {
+  title: { absolute: "Page not found | LeadStrategus" },
+  robots: null,
+};
 
 export default function NotFound() {
   return (

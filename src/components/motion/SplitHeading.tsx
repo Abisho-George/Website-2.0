@@ -28,7 +28,9 @@ export function SplitHeading({
 }) {
   const Comp = Tag;
   return (
-    <Comp className={cn(className)}>
+    // one block per authored line: reserving that many line-heights keeps the
+    // heading's box fixed while its web font loads
+    <Comp className={cn(className)} style={{ minHeight: `${lines.length}lh` }}>
       {lines.map((line, i) => (
         <span key={i} className="mask-line">
           <Reveal as="span" variant="line" delay={from + i * step} className="block">

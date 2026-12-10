@@ -9,12 +9,21 @@ export const site = {
   tagline: "Go-to-market, engineered",
   description:
     "LeadStrategus is a Bengaluru-headquartered B2B go-to-market firm. We design, run and automate revenue engines for technology companies, from positioning and intent intelligence to demand generation, enablement and custom AI agents that book the meetings.",
-  url: "https://leadstrategus.com",
+  url: "https://www.leadstrategus.com",
   aiUrl: "https://leadstrategus.ai",
+  /** The in-person programme, run on the LeadStrategus.ai site. */
+  workshop: {
+    name: "GTM Engineering Workshop",
+    url: "https://leadstrategus.ai/gtm-workshop",
+    linkText: "GTM Engineering Workshop in Bengaluru",
+    summary: "a 5-day, in-person programme in Whitefield, Bengaluru, where founders and sales teams build their own outbound engine, followed by 4 weeks of guided implementation.",
+  },
   founded: 2018,
   contact: {
     email: "mail@leadstrategus.com",
     hq: "Bizzhub, Brigade Tech Park, near ITPL Main Road, Pattandur Agrahara, Whitefield, Bengaluru, Karnataka 560066",
+    // Brigade Tech Park, Whitefield (OpenStreetMap / Nominatim geocode)
+    geo: { lat: 12.9859065, lng: 77.7401075 },
     address: {
       street: "Bizzhub, Brigade Tech Park, near ITPL Main Road, Pattandur Agrahara",
       locality: "Whitefield, Bengaluru",

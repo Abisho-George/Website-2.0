@@ -133,7 +133,7 @@ export function orgJsonLd(founders: { slug: string; name: string; role: string; 
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["Organization", "ProfessionalService"],
+        "@type": ["Organization", "ProfessionalService", "LocalBusiness"],
         "@id": ids.org,
         name: site.name,
         legalName: site.legalName,
@@ -145,6 +145,7 @@ export function orgJsonLd(founders: { slug: string; name: string; role: string; 
         foundingDate: String(site.founded),
         founder: founders.map((f) => ({ "@id": ids.person(f.slug) })),
         address: { "@type": "PostalAddress", streetAddress: site.contact.address.street, addressLocality: site.contact.address.locality, addressRegion: site.contact.address.region, postalCode: site.contact.address.postalCode, addressCountry: site.contact.address.country },
+        geo: { "@type": "GeoCoordinates", latitude: site.contact.geo.lat, longitude: site.contact.geo.lng },
         areaServed: [
           { "@type": "Country", name: "India" },
           { "@type": "Country", name: "United States" },
@@ -335,4 +336,34 @@ export function pageJsonLd(input: {
     },
     ...(crumbs.length ? [breadcrumbJsonLd(crumbs)] : []),
   ];
+}
+
+/**
+ * JobPosting for a careers role, built only from facts shown on the role page.
+ * datePosted is left out because the page does not state it.
+ */
+export function jobPostingJsonLd(j: { slug: string; title: string; about: string[]; responsibilities: string[]; skills: string[]; requirements: string[]; facts: { k: string; v: string }[] }) {
+  const fact = (k: string) => j.facts.find((f) => f.k === k)?.v;
+  const stipend = Number((fact("Stipend") ?? "").replace(/[^0-9]/g, "")) || undefined;
+  const applyBy = fact("Apply by");
+  const validThrough = applyBy && !Number.isNaN(Date.parse(applyBy)) ? new Date(`${applyBy} 23:59:59 GMT+0530`).toISOString() : undefined;
+  const openings = Number(fact("Openings")) || undefined;
+  const a = site.contact.address;
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    "@id": `${site.url}/careers/${j.slug}#job`,
+    title: j.title,
+    url: `${site.url}/careers/${j.slug}`,
+    description: [...j.about.map((p) => `<p>${p}</p>`), "<ul>", ...j.responsibilities.map((r) => `<li>${r}</li>`), "</ul>"].join(""),
+    employmentType: "INTERN",
+    hiringOrganization: { "@id": ids.org },
+    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", streetAddress: a.street, addressLocality: a.locality, addressRegion: a.region, postalCode: a.postalCode, addressCountry: a.country } },
+    ...(stipend ? { baseSalary: { "@type": "MonetaryAmount", currency: "INR", value: { "@type": "QuantitativeValue", value: stipend, unitText: "MONTH" } } } : {}),
+    ...(validThrough ? { validThrough } : {}),
+    ...(openings ? { totalJobOpenings: openings } : {}),
+    skills: j.skills.join(", "),
+    qualifications: j.requirements.join(" "),
+    directApply: true,
+  };
 }

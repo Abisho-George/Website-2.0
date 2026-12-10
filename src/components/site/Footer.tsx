@@ -16,6 +16,10 @@ export function Footer() {
             <a href={site.aiUrl} target="_blank" rel="noopener noreferrer" className="group mt-6 inline-flex items-center gap-2 rounded-full border border-ember/40 bg-ember-wash px-4 py-2 text-sm font-medium text-ember-ink transition-all hover:bg-ember hover:text-white">
               The agents live at leadstrategus.ai <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
+            <p className="mt-6 max-w-xs text-sm leading-relaxed text-muted">
+              <span className="font-medium text-fg">{site.workshop.name}</span>: {site.workshop.summary}{" "}
+              <a href={site.workshop.url} className="link-u font-medium text-ember-ink">{site.workshop.linkText}</a>
+            </p>
           </div>
           <div className="md:col-span-2">
             <div className="eyebrow mb-4">Services</div>

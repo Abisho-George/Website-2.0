@@ -39,7 +39,9 @@ export function ReviewCarousel({ items }: { items: Review[] }) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="grid overflow-x-clip py-6">
+      {/* a fixed stage height (every card shares one grid cell, so all are the
+          tallest one's height) keeps the section from changing size as it loads */}
+      <div className="grid h-[296px] overflow-x-clip py-6 min-[375px]:h-[272px] md:h-[248px]">
         {items.map((x, k) => {
           const o = offset(k);
           const side = Math.abs(o) === 1;
@@ -73,16 +75,19 @@ export function ReviewCarousel({ items }: { items: Review[] }) {
         <button type="button" onClick={() => go(-1)} aria-label="Previous review" className="grid size-11 place-items-center rounded-full border border-rule-strong bg-paper text-fg transition-colors hover:border-fg">
           <ChevronLeft className="size-5" />
         </button>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center">
           {items.map((x, k) => (
+            // a 24px-tall tap target around a small visible dot
             <button
               key={x.quote}
               type="button"
               aria-current={k === i}
               aria-label={`Review ${k + 1} of ${n}`}
               onClick={() => setI(k)}
-              className={cn("h-2 rounded-full transition-all duration-300", k === i ? "w-6 bg-ink" : "w-2 bg-rule-strong hover:bg-muted")}
-            />
+              className="group grid h-6 min-w-6 place-items-center px-[3px]"
+            >
+              <span aria-hidden className={cn("h-2 rounded-full transition-all duration-300", k === i ? "w-6 bg-ink" : "w-2 bg-rule-strong group-hover:bg-muted")} />
+            </button>
           ))}
         </div>
         <button type="button" onClick={() => go(1)} aria-label="Next review" className="grid size-11 place-items-center rounded-full border border-rule-strong bg-paper text-fg transition-colors hover:border-fg">

@@ -30,7 +30,9 @@ export type FormState = {
 
 async function verifyTurnstile(token?: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true; // not configured: skip
+  // the check needs both halves: without the site key the widget never renders,
+  // so there is no token to verify, and enquiries must still go through
+  if (!secret || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) return true;
   if (!token) return false;
   try {
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
