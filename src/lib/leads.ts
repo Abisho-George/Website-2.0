@@ -22,6 +22,12 @@ export type Lead = {
   message: string;
   /** The page the form was sent from, e.g. /contact or /book. */
   source?: string;
+  /** Extra labelled fields (a job application's phone, education...). */
+  details?: [string, string][];
+  /** Overrides the default "New website enquiry" subject line. */
+  subject?: string;
+  /** Files to attach to the email, base64-encoded (e.g. a resume). */
+  attachments?: { filename: string; content: string }[];
 };
 
 export type LeadSettings = {
@@ -54,18 +60,20 @@ const escapeHtml = (s: string) =>
 const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
 
 export function leadEmail(lead: Lead, receivedAt: string) {
-  const subject = oneLine(`New website enquiry: ${lead.name} (${lead.company})`).slice(0, 200);
+  const subject = oneLine(lead.subject ?? `New website enquiry: ${lead.name} (${lead.company})`).slice(0, 200);
   const rows: [string, string][] = [
     ["Name", lead.name],
     ["Email", lead.email],
     ["Company", lead.company],
     ["About", lead.typeLabel],
+    ...(lead.details ?? []),
+    ...(lead.attachments?.length ? [["Attached", lead.attachments.map((a) => a.filename).join(", ")] as [string, string]] : []),
     ["Sent from", lead.source || "website"],
     ["Received", receivedAt],
   ];
   const text = [...rows.map(([k, v]) => `${k}: ${v}`), "", "Message:", lead.message, "", "Reply to this email to answer them directly."].join("\n");
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#17120d">
-<p style="margin:0 0 16px;font-size:18px;font-weight:bold">New enquiry from the website</p>
+<p style="margin:0 0 16px;font-size:18px;font-weight:bold">${escapeHtml(lead.subject ? lead.typeLabel : "New enquiry from the website")}</p>
 <table cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px">
 ${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#6e645a;vertical-align:top">${escapeHtml(k)}</td><td style="padding:4px 0">${k === "Email" ? `<a href="mailto:${escapeHtml(v)}">${escapeHtml(v)}</a>` : escapeHtml(v)}</td></tr>`).join("\n")}
 </table>
@@ -86,7 +94,7 @@ async function sendEmail(lead: Lead, receivedAt: string, s: LeadSettings, f: Fet
       method: "POST",
       headers: { authorization: `Bearer ${s.resendKey}`, "content-type": "application/json" },
       // reply_to is the visitor, so answering the email answers the lead
-      body: JSON.stringify({ from: s.from, to: [s.to], reply_to: lead.email, subject, text, html }),
+      body: JSON.stringify({ from: s.from, to: [s.to], reply_to: lead.email, subject, text, html, ...(lead.attachments?.length ? { attachments: lead.attachments } : {}) }),
       signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
     });
     if (!res.ok) return { ok: false, error: `Resend ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}` };
@@ -96,13 +104,22 @@ async function sendEmail(lead: Lead, receivedAt: string, s: LeadSettings, f: Fet
   }
 }
 
+function sheetRow(lead: Lead, receivedAt: string) {
+  const { details, attachments, subject: _subject, ...rest } = lead;
+  const extra = [...(details ?? []), ...(attachments?.length ? [["Attached", attachments.map((a) => a.filename).join(", ")]] : [])];
+  const message = extra.length ? `${extra.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${lead.message}` : lead.message;
+  return { receivedAt, ...rest, message };
+}
+
 async function copyToSheet(lead: Lead, receivedAt: string, s: LeadSettings, f: Fetch): Promise<ChannelResult> {
   if (!s.webhookUrl) return { ok: false, skipped: true };
   try {
     const res = await f(s.webhookUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ receivedAt, ...lead }),
+      // the sheet keeps its fixed columns: extra fields are folded into the
+      // message, and files are named, never sent
+      body: JSON.stringify(sheetRow(lead, receivedAt)),
       signal: AbortSignal.timeout(SHEET_TIMEOUT_MS),
     });
     const body = await res.text().catch(() => "");
