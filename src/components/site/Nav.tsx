@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { RailIndicator } from "@/components/motion/RailIndicator";
 
 const resourceLinks = [
+  { href: "/blog", label: "Blog", note: "Practical writing on selling and go-to-market" },
   { href: "/use-cases", label: "Use Cases", note: "Where the work fits your pipeline" },
   { href: "/faq", label: "FAQ", note: "Everything people ask first" },
 ];
@@ -58,7 +59,7 @@ export function Nav() {
   const railKey =
     active("/") ? "home"
     : active("/services") || active("/practices") ? "services"
-    : active("/use-cases") || active("/faq") ? "resources"
+    : active("/use-cases") || active("/faq") || active("/blog") ? "resources"
     : active("/about") ? "about"
     : null;
 
@@ -102,7 +103,7 @@ export function Nav() {
             <Sparkles className="size-3.5" /> Lead Gen AI Twin
           </Link>
 
-          <div className="relative">{trigger("resources", "Resources", active("/use-cases") || active("/faq"))}</div>
+          <div className="relative">{trigger("resources", "Resources", active("/use-cases") || active("/faq") || active("/blog"))}</div>
 
           <Link data-rail-item="about" href="/about" className={cn("inline-flex h-[var(--nav-h)] items-center px-3.5 text-[0.9rem] transition-colors duration-[var(--dur-1)]", active("/about") ? "text-fg" : "text-muted hover:text-fg")}>
             About
@@ -185,12 +186,12 @@ export function Nav() {
       <div
         data-mega-panel="resources"
         className={cn(
-          "absolute left-1/2 top-full hidden w-[560px] -translate-x-1/2 pt-2 transition-all duration-[var(--dur-1)] ease-standard lg:block",
+          "absolute left-1/2 top-full hidden w-[680px] -translate-x-1/2 pt-2 transition-all duration-[var(--dur-1)] ease-standard lg:block",
           open === "resources" ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0",
         )}
       >
         <div className="overflow-hidden rounded-[var(--radius-lg)] border border-rule bg-paper p-2 text-ink shadow-e4">
-          <div className="grid grid-cols-2 gap-1">
+          <div className="grid grid-cols-3 gap-1">
             {resourceLinks.map((r) => (
               <Link key={r.href} href={r.href} className="rounded-xl p-3.5 transition-colors hover:bg-sand">
                 <div className="font-display text-[0.95rem] font-semibold tracking-tight">{r.label}</div>
@@ -235,7 +236,7 @@ export function Nav() {
           ))}
 
           <div className="mt-6 grid grid-cols-2 gap-x-6">
-            {[["/services", "All Services"], ["/use-cases", "Use Cases"], ["/faq", "FAQ"], ["/about", "About"], ["/contact", "Contact"]].map(([h, l]) => (
+            {[["/services", "All Services"], ["/blog", "Blog"], ["/use-cases", "Use Cases"], ["/faq", "FAQ"], ["/about", "About"], ["/contact", "Contact"]].map(([h, l]) => (
               <Link key={h} href={h} className="border-b border-rule py-3.5 font-display text-[1.05rem] font-medium">{l}</Link>
             ))}
             <a href={site.aiUrl} target="_blank" rel="noopener noreferrer" className="border-b border-rule py-3.5 font-display text-[1.05rem] font-medium text-ember-ink">leadstrategus.ai ↗</a>

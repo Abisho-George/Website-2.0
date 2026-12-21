@@ -5,6 +5,7 @@ import { homeFaq, twinFaq } from "@/content/faq";
 import { authors } from "@/content/authors";
 import { insightsByDate } from "@/content/insights";
 import { useCases } from "@/content/use-cases";
+import { postsByDate, topics as blogTopics } from "@/content/blog";
 
 /**
  * llms.txt (https://llmstxt.org): a plain-text map of the site for language
@@ -43,7 +44,13 @@ export function llmsIndex() {
   out.push(`- [Book a strategy call](${abs("/book")})`, "");
   out.push("## Insights", "");
   for (const i of insightsByDate) out.push(`- [${plain(i.title)}](${abs(`/insights/${i.slug}`)}): ${plain(i.dek)}`);
-  out.push("", "## Optional", "", `- [Full text for language models](${abs("/llms-full.txt")}): every service in full, plus FAQs`, "");
+  out.push("", "## Blog", "");
+  for (const t of blogTopics) {
+    out.push(`### ${t.name}`, "");
+    for (const p of postsByDate.filter((x) => x.topic === t.slug)) out.push(`- [${p.title}](${abs(`/blog/${p.slug}`)}): ${p.description}`);
+    out.push("");
+  }
+  out.push("## Optional", "", `- [Full text for language models](${abs("/llms-full.txt")}): every service in full, plus FAQs`, "");
   return out.join("\n");
 }
 

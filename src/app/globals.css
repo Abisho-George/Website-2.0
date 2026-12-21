@@ -916,3 +916,31 @@ html:not(.js) [data-reveal] { opacity: 1 !important; transform: none !important;
    card can be clicked and is hovered. Flat colour everywhere else. */
 .card::after { display: none; }
 .band--ink .card { box-shadow: none; }
+
+/* ============================================================
+   Blog articles: pictures, numbered lists, links and the
+   key-facts box. Builds on .prose-ls.
+   ============================================================ */
+.blog-prose ol { padding-left: 1.4em; list-style: decimal; }
+.blog-prose ol li::marker { color: var(--color-ember-ink); font-weight: 600; }
+.blog-prose a, .blog-facts a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-ember) 55%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-1) var(--ease-standard), color var(--dur-1) var(--ease-standard);
+}
+.blog-prose a:hover, .blog-facts a:hover { color: var(--color-ember-ink); text-decoration-color: currentColor; }
+.blog-figure { margin-block: 2.2em; }
+.blog-figure img {
+  display: block; width: 100%; height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-rule);
+  background: var(--color-sand);
+}
+.blog-facts li { position: relative; padding-left: 1.4em; }
+.blog-facts li::before {
+  content: ""; position: absolute; left: 0; top: .62em;
+  width: .45em; height: .45em; border-radius: 2px; background: var(--color-ember);
+}
