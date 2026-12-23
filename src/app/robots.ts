@@ -23,6 +23,5 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: aiCrawlers, allow: ["/", "/llms.txt", "/llms-full.txt"], disallow },
     ],
     sitemap: `${site.url}/sitemap.xml`,
-    host: site.url,
   };
 }

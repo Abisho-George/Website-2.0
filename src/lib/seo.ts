@@ -73,6 +73,7 @@ export function fitDescription(text: string, max = 160) {
 export const ids = {
   org: `${site.url}/#organization`,
   website: `${site.url}/#website`,
+  blog: `${site.url}/blog#blog`,
   person: (slug: string) => `${site.url}/about#${slug}`,
   service: (path: string) => `${site.url}${path}#service`,
 };
@@ -166,6 +167,14 @@ export function orgJsonLd(founders: { slug: string; name: string; role: string; 
         url: site.url,
         name: site.name,
         description: unflag(site.description),
+        publisher: { "@id": ids.org },
+        inLanguage: "en-IN",
+      },
+      {
+        "@type": "Blog",
+        "@id": ids.blog,
+        url: `${site.url}/blog`,
+        name: `${site.name} Blog`,
         publisher: { "@id": ids.org },
         inLanguage: "en-IN",
       },

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Search, X } from "lucide-react";
 import { cn, formatDate } from "@/lib/utils";
+import { smallSrc } from "@/lib/blog-images";
 
 export type BlogCard = {
   slug: string;
@@ -106,7 +107,7 @@ export function BlogCardView({ p, headingLevel = 3 }: { p: BlogCard; headingLeve
       <div className="aspect-[16/9] overflow-hidden border-b border-rule bg-sand">
         {p.thumb && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.thumb.src} alt="" width={p.thumb.w} height={p.thumb.h} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 ease-standard group-hover:scale-[1.03]" />
+          <img src={smallSrc(p.thumb)} alt="" width={p.thumb.w} height={p.thumb.h} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 ease-standard group-hover:scale-[1.03]" />
         )}
       </div>
       <div className="flex flex-1 flex-col p-5">

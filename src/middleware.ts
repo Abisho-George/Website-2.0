@@ -1,5 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
-import blogLegacy from "@/content/blog/legacy.json";
+import oldBlogRedirects from "@/content/blog/redirects.json";
+
+/** Every address is served from this host; the bare domain sends visitors here. */
+const CANONICAL_HOST = "www.leadstrategus.com";
+const BARE_HOST = "leadstrategus.com";
+
+/** Decoded, without a trailing slash, lower-case: how an old address is looked up. */
+const key = (path: string) => {
+  let p = path;
+  try { p = decodeURIComponent(path); } catch { /* a malformed escape: match it as sent */ }
+  return (p.replace(/\/+$/, "") || "/").toLowerCase();
+};
+
+/**
+ * The 160 old WordPress blog addresses (seo/LeadStrategus-redirects.csv in the
+ * blog package): 159 go straight to their final page, /hello-world returns 410.
+ * They match with or without the trailing slash, whatever the case and however
+ * the two addresses made of bold Unicode letters arrive encoded.
+ */
+const oldBlog = new Map<string, string | number>(Object.entries(oldBlogRedirects as Record<string, string | number>).map(([from, to]) => [key(from), to]));
 
 /** 301 map from the legacy WordPress site. Extend from the URL inventory before cutover. */
 const redirects: Record<string, string> = {
@@ -12,8 +31,8 @@ const redirects: Record<string, string> = {
   "/open-source-intelligence-in-sales-and-marketing": "/services/osint-for-sales",
   "/faqs": "/faq",
   "/leadstrategus-blog": "/blog",
-  "/future-ready-demand-generation-2025": "/insights/demand-generation-2026-what-changed",
-  "/demand-generation-2025-what-changes-how-to-succeed": "/insights/demand-generation-2026-what-changed",
+  // "/future-ready-demand-generation-2025" and "/demand-generation-2025-what-changes-how-to-succeed"
+  // are old blog addresses: blog/redirects.json sends them to the rewritten post
   "/webinar-summary-future-ready-demand-generation-2025-an-action-plan": "/insights/demand-generation-2026-what-changed",
   "/tag/saas": "/insights",
 
@@ -42,35 +61,54 @@ const redirects: Record<string, string> = {
   "/case-studies": "/use-cases",
 };
 
+/**
+ * One hop to the final address. Next's own trailing-slash redirect is switched
+ * off (skipTrailingSlashRedirect in next.config) so that an old address such as
+ * /dosf/ goes straight to its page rather than to /dosf first; the slash is
+ * dropped here instead. On the bare domain the redirect also moves to www, in
+ * the same hop, whenever the bare domain reaches the app.
+ */
 export function middleware(req: NextRequest) {
+  const bare = (req.headers.get("host") ?? "").split(":")[0] === BARE_HOST;
+  const go = (target: string, status = 301) => {
+    if (/^https?:/.test(target)) return NextResponse.redirect(target, status);
+    // a plain URL, not a clone of nextUrl, which would put the request's trailing slash back
+    const url = new URL(target, req.url);
+    url.search = req.nextUrl.search;
+    if (bare) { url.protocol = "https:"; url.host = CANONICAL_HOST; url.port = ""; }
+    return NextResponse.redirect(url, status);
+  };
+
+  const old = oldBlog.get(key(req.nextUrl.pathname));
+  if (old === 410) return new NextResponse("Gone", { status: 410, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
+  if (typeof old === "string") return go(old);
+
   const path = req.nextUrl.pathname.replace(/\/+$/, "") || "/";
   // the platforms live on their own websites
   const external: Record<string, string> = {
     "/practices/leadstrategus-ai": "https://leadstrategus.ai/",
     "/practices/expotofunnel": "https://expotofunnel.com/",
   };
-  if (external[path]) return NextResponse.redirect(external[path], 301);
-  const target = redirects[path] ?? (blogLegacy as Record<string, string>)[path];
-  if (target) {
-    const url = req.nextUrl.clone();
-    url.pathname = target;
-    return NextResponse.redirect(url, 301);
-  }
+  if (external[path]) return go(external[path]);
+  const target = redirects[path];
+  if (target) return go(target);
   // founders no longer have profile pages: land on their card, which opens itself
   const author = path.match(/^\/authors?\/([a-z0-9-]+)$/);
   if (author && ["kingshuk-hazra", "anindita-hazra"].includes(author[1])) {
-    const url = req.nextUrl.clone(); url.pathname = "/about"; url.hash = author[1];
-    return NextResponse.redirect(url, 301);
+    return go(`/about#${author[1]}`);
   }
   if (path.startsWith("/case-studies/")) {
-    const url = req.nextUrl.clone(); url.pathname = path.replace(/^\/case-studies\//, "/use-cases/"); return NextResponse.redirect(url, 301);
+    return go(path.replace(/^\/case-studies\//, "/use-cases/"));
   }
   if (path.startsWith("/work/")) {
-    const url = req.nextUrl.clone(); url.pathname = "/use-cases"; return NextResponse.redirect(url, 301);
+    return go("/use-cases");
   }
   if (path.startsWith("/tag/") || path.startsWith("/category/") || path.startsWith("/author/") || path.startsWith("/authors/")) {
-    const url = req.nextUrl.clone(); url.pathname = "/insights"; return NextResponse.redirect(url, 301);
+    return go("/insights");
   }
+  // what Next would do itself: drop a trailing slash (308), moving to www as well if needed
+  if (req.nextUrl.pathname !== path) return go(path, 308);
+  if (bare) return go(path);
   return NextResponse.next();
 }
 

@@ -13,7 +13,9 @@ const work = (await get("/work")).text;
 const extra = [...new Set([...work.matchAll(/href="(\/work\/[^"#?]+)"/g)].map((m) => m[1]))];
 const routes = [...new Set([...fromSitemap, ...extra, "/contact/thanks"])];
 
-const meta = (h, attr, key) => (h.match(new RegExp(`<meta[^>]+${attr}="${key}"[^>]*content="([^"]*)"`)) ?? h.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]*${attr}="${key}"`)))?.[1];
+// decoded, so an apostrophe counts as one character rather than as &#x27;
+const decode = (s) => s?.replace(/&#x([0-9a-f]+);/gi, (_, x) => String.fromCodePoint(parseInt(x, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const meta = (h, attr, key) => decode((h.match(new RegExp(`<meta[^>]+${attr}="${key}"[^>]*content="([^"]*)"`)) ?? h.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]*${attr}="${key}"`)))?.[1]);
 const strip = (h) => h.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ");
 const problems = [];
 const warnings = [];
@@ -22,7 +24,7 @@ for (const r of routes) {
   const { status, text: h } = await get(r);
   const bad = (m) => problems.push(`${r}: ${m}`);
   if (status !== 200) { bad(`status ${status}`); continue; }
-  const title = h.match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+  const title = decode(h.match(/<title>([^<]*)<\/title>/)?.[1] ?? "");
   const desc = meta(h, "name", "description") ?? "";
   const robots = meta(h, "name", "robots") ?? "";
   const noindex = robots.includes("noindex");

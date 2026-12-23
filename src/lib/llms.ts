@@ -46,7 +46,7 @@ export function llmsIndex() {
   for (const i of insightsByDate) out.push(`- [${plain(i.title)}](${abs(`/insights/${i.slug}`)}): ${plain(i.dek)}`);
   out.push("", "## Blog", "");
   for (const t of blogTopics) {
-    out.push(`### ${t.name}`, "");
+    out.push(`### [${t.name}](${abs(`/blog/topic/${t.slug}`)})`, "");
     for (const p of postsByDate.filter((x) => x.topic === t.slug)) out.push(`- [${p.title}](${abs(`/blog/${p.slug}`)}): ${p.description}`);
     out.push("");
   }

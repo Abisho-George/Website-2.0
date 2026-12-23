@@ -4,7 +4,7 @@ import { pagedGroups } from "@/content/practices";
 import { useCases } from "@/content/use-cases";
 import { jobs } from "@/content/jobs";
 import { insights } from "@/content/insights";
-import { posts, blogEdited } from "@/content/blog";
+import { posts, topics, postsInTopic, lastModified } from "@/content/blog";
 import { services } from "@/content/services";
 
 /**
@@ -28,7 +28,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...useCases.map((x) => u(`/use-cases/${x.slug}`, 0.7)),
     ...jobs.map((j) => u(`/careers/${j.slug}`, 0.5, "weekly")),
     ...insights.map((i) => ({ ...u(`/insights/${i.slug}`, 0.6), lastModified: new Date(i.date) })),
-    { ...u("/blog", 0.8, "weekly"), lastModified: new Date(blogEdited) },
-    ...posts.map((p) => ({ ...u(`/blog/${p.slug}`, 0.6), lastModified: new Date(blogEdited) })),
+    { ...u("/blog", 0.8, "weekly"), lastModified: new Date(lastModified()) },
+    ...topics.map((t) => ({ ...u(`/blog/topic/${t.slug}`, 0.7, "weekly"), lastModified: new Date(lastModified(postsInTopic(t.slug))) })),
+    // each post with its own last real edit
+    ...posts.map((p) => ({ url: p.url, lastModified: new Date(p.modified), priority: 0.6, changeFrequency: "monthly" as const })),
   ];
 }
