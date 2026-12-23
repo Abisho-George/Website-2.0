@@ -49,7 +49,7 @@ export function ApplicationForm({ job, jobTitle }: { job: string; jobTitle: stri
         {input("email", "Email", { type: "email", placeholder: "you@example.com", autoComplete: "email" })}
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        {input("phone", "Phone", { type: "tel", placeholder: "+91 98765 43210", autoComplete: "tel" })}
+        {input("phone", "Phone", { type: "tel", placeholder: "+91 XXXXX XXXXX", autoComplete: "tel" })}
         {input("education", "Course and college", { placeholder: "e.g. MBA Marketing, Christ University" })}
       </div>
       {input("linkedin", "LinkedIn profile (optional)", { type: "url", placeholder: "https://www.linkedin.com/in/…" })}

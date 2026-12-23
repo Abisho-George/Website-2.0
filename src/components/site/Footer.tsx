@@ -13,9 +13,14 @@ export function Footer() {
           <div className="md:col-span-4">
             <Logo variant="full" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">B2B go-to-market, engineered. Strategy, demand generation, intelligence, enablement and custom AI agents, from Bengaluru to wherever you sell.</p>
-            <a href={site.aiUrl} target="_blank" rel="noopener noreferrer" className="group mt-6 inline-flex items-center gap-2 rounded-full border border-ember/40 bg-ember-wash px-4 py-2 text-sm font-medium text-ember-ink transition-all hover:bg-ember hover:text-white">
-              The agents live at leadstrategus.ai <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </a>
+            <div className="mt-6 flex flex-col items-start gap-2.5">
+              <a href={site.aiUrl} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 rounded-full border border-ember/40 bg-ember-wash px-4 py-2 text-sm font-medium text-ember-ink transition-all hover:bg-ember hover:text-white">
+                The agents live at leadstrategus.ai <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+              <a href="https://expotofunnel.com/" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 rounded-full border border-ember/40 bg-ember-wash px-4 py-2 text-sm font-medium text-ember-ink transition-all hover:bg-ember hover:text-white">
+                Event meetings at expotofunnel.com <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            </div>
           </div>
           <div className="md:col-span-2">
             <div className="eyebrow mb-4">Services</div>
@@ -60,7 +65,6 @@ export function Footer() {
           <div className="flex gap-5">
             <Link href="/privacy" className="transition-colors hover:text-muted">Privacy</Link>
             <Link href="/terms" className="transition-colors hover:text-muted">Terms</Link>
-            <span className="kicker">v2.0</span>
           </div>
         </div>
       </div>
