@@ -31,7 +31,6 @@ const cards: BlogCard[] = postsByDate.map((p) => ({
 
 export default function BlogPage() {
   const [lead, ...rest] = cards;
-  const since = postsByDate[postsByDate.length - 1].published.slice(0, 4);
   return (
     <>
       <JsonLd
@@ -53,12 +52,6 @@ export default function BlogPage() {
         title={<>Notes from the <em>sales floor.</em></>}
         lede="Practical writing on selling, sales leadership, marketing and go-to-market, with stories from founders who built something. Each piece was edited in December 2026 so the advice and the numbers still hold."
         scene={<IndexScene mode="atlas" columns={topics.slice(0, 4).map((t) => ({ head: t.name, items: postsByDate.filter((p) => p.topic === t.slug).map((p) => p.title) }))} />}
-        readout={[
-          { k: "Articles", v: cards.length },
-          { k: "Topics", v: topics.length },
-          { k: "Writing since", v: since },
-          { k: "Last edited", v: "Dec 2026" },
-        ]}
       />
 
       <Section className="hero-next">
