@@ -61,6 +61,7 @@ export function Nav() {
     : active("/services") || active("/practices") ? "services"
     : active("/use-cases") || active("/faq") || active("/blog") ? "resources"
     : active("/about") ? "about"
+    : active("/careers") ? "careers"
     : null;
 
   const trigger = (id: "services" | "resources", label: string, isActive: boolean) => (
@@ -70,7 +71,7 @@ export function Nav() {
       aria-expanded={open === id}
       aria-haspopup="true"
       className={cn(
-        "inline-flex h-[var(--nav-h)] items-center gap-1.5 px-3.5 text-[0.9rem] transition-colors duration-[var(--dur-1)]",
+        "inline-flex h-[var(--nav-h)] items-center gap-1.5 whitespace-nowrap px-2.5 text-[0.9rem] xl:px-3.5 transition-colors duration-[var(--dur-1)]",
         isActive || open === id ? "text-fg" : "text-muted hover:text-fg",
       )}
     >
@@ -93,20 +94,24 @@ export function Nav() {
         <Logo />
 
         <nav className="rail-track hidden items-center lg:flex">
-          <Link data-rail-item="home" href="/" className={cn("inline-flex h-[var(--nav-h)] items-center px-3.5 text-[0.9rem] transition-colors duration-[var(--dur-1)]", active("/") ? "text-fg" : "text-muted hover:text-fg")}>
+          <Link data-rail-item="home" href="/" className={cn("inline-flex h-[var(--nav-h)] items-center whitespace-nowrap px-2.5 text-[0.9rem] xl:px-3.5 transition-colors duration-[var(--dur-1)]", active("/") ? "text-fg" : "text-muted hover:text-fg")}>
             Home
           </Link>
 
           <div className="relative">{trigger("services", "Services", active("/services") || active("/practices"))}</div>
 
-          <Link href="/lead-gen-ai-twin" className={cn("relative mx-2.5 inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[0.9rem] font-medium transition-all duration-300", active("/lead-gen-ai-twin") ? "bg-ember text-white" : "bg-ember-wash text-ember-ink ring-1 ring-ember/25 hover:bg-ember hover:text-white")}>
+          <Link href="/lead-gen-ai-twin" className={cn("relative mx-1.5 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 xl:mx-2.5 xl:px-4 text-[0.9rem] font-medium transition-all duration-300", active("/lead-gen-ai-twin") ? "bg-ember text-white" : "bg-ember-wash text-ember-ink ring-1 ring-ember/25 hover:bg-ember hover:text-white")}>
             <Sparkles className="size-3.5" /> Lead Gen AI Twin
           </Link>
 
           <div className="relative">{trigger("resources", "Resources", active("/use-cases") || active("/faq") || active("/blog"))}</div>
 
-          <Link data-rail-item="about" href="/about" className={cn("inline-flex h-[var(--nav-h)] items-center px-3.5 text-[0.9rem] transition-colors duration-[var(--dur-1)]", active("/about") ? "text-fg" : "text-muted hover:text-fg")}>
+          <Link data-rail-item="about" href="/about" className={cn("inline-flex h-[var(--nav-h)] items-center whitespace-nowrap px-2.5 text-[0.9rem] xl:px-3.5 transition-colors duration-[var(--dur-1)]", active("/about") ? "text-fg" : "text-muted hover:text-fg")}>
             About
+          </Link>
+
+          <Link data-rail-item="careers" href="/careers" className={cn("inline-flex h-[var(--nav-h)] items-center whitespace-nowrap px-2.5 text-[0.9rem] xl:px-3.5 transition-colors duration-[var(--dur-1)]", active("/careers") ? "text-fg" : "text-muted hover:text-fg")}>
+            Careers
           </Link>
 
           {/* One accent that travels between sections, rather than one bar
@@ -114,9 +119,9 @@ export function Nav() {
           <RailIndicator active={railKey} />
         </nav>
 
-        <div className="hidden items-center gap-4 lg:flex">
-          <a href={site.aiUrl} target="_blank" rel="noopener noreferrer" className="kicker text-muted transition-colors hover:text-ember-ink">.ai ↗</a>
-          <Button href="/book" size="sm">Book a strategy call</Button>
+        <div className="hidden items-center gap-3 lg:flex xl:gap-4">
+          <a href={site.aiUrl} target="_blank" rel="noopener noreferrer" className="kicker hidden whitespace-nowrap text-muted transition-colors hover:text-ember-ink xl:inline">.ai ↗</a>
+          <Button href="/book" size="sm" className="whitespace-nowrap"><span className="xl:hidden">Book a call</span><span className="hidden xl:inline">Book a strategy call</span></Button>
         </div>
 
         <button data-menu-toggle className="inline-flex size-10 items-center justify-center rounded-full border border-rule-strong text-fg lg:hidden" onClick={() => setDrawer(!drawer)} aria-label="Toggle menu" aria-expanded={drawer}>
@@ -236,7 +241,7 @@ export function Nav() {
           ))}
 
           <div className="mt-6 grid grid-cols-2 gap-x-6">
-            {[["/services", "All Services"], ["/blog", "Blog"], ["/use-cases", "Use Cases"], ["/faq", "FAQ"], ["/about", "About"], ["/contact", "Contact"]].map(([h, l]) => (
+            {[["/services", "All Services"], ["/blog", "Blog"], ["/use-cases", "Use Cases"], ["/faq", "FAQ"], ["/about", "About"], ["/careers", "Careers"], ["/contact", "Contact"]].map(([h, l]) => (
               <Link key={h} href={h} className="border-b border-rule py-3.5 font-display text-[1.05rem] font-medium">{l}</Link>
             ))}
             <a href={site.aiUrl} target="_blank" rel="noopener noreferrer" className="border-b border-rule py-3.5 font-display text-[1.05rem] font-medium text-ember-ink">leadstrategus.ai ↗</a>
