@@ -71,21 +71,6 @@ export default function BlogPage() {
           </div>
         </Link>
 
-        <h2 className="h3 mt-16 md:mt-20">Browse by topic</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {topics.map((t) => (
-            <li key={t.slug}>
-              <Link href={`/blog/topic/${t.slug}`} className="card group flex h-full flex-col p-6">
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="font-display text-[1.15rem] font-semibold tracking-tight text-fg transition-colors group-hover:text-ember-ink">{t.name}</span>
-                  <span className="kicker text-dim">{cards.filter((c) => c.topic === t.slug).length}</span>
-                </div>
-                <p className="mt-2 text-[0.92rem] leading-relaxed text-muted">{t.blurb}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
         <h2 className="h3 mt-16 md:mt-20">All articles</h2>
         <div className="mt-6">
           <BlogIndex items={rest} topics={topics.map((t) => ({ slug: t.slug, name: t.name, count: rest.filter((c) => c.topic === t.slug).length }))} />

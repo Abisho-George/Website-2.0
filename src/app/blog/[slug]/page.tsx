@@ -9,7 +9,6 @@ import { BlogBody, BlogFigure, Runs } from "@/components/site/BlogRich";
 import { BlogCardView } from "@/components/site/BlogIndex";
 import type { Metadata } from "next";
 import { posts, getPost, getTopic, relatedPosts, thumbOf, postText, postSchema, titleTag, type BlogPost } from "@/content/blog";
-import { getGroup } from "@/content/practices";
 import { site } from "@/content/site";
 import { ids } from "@/lib/seo";
 import { formatDate, readingTime } from "@/lib/utils";
@@ -26,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = getPost((await params).slug);
   if (!p) return {};
   const title = titleTag(p);
-  const image = { url: abs(p.og.image), width: p.featured.w, height: p.featured.h, alt: p.og.imageAlt };
+  // a 1200 x 630 JPEG made from the featured image (name-og.jpg), the size social cards expect
+  const image = { url: abs(p.og.image), width: 1200, height: 630, alt: p.og.imageAlt };
   return {
     title: { absolute: title },
     description: p.description,
@@ -80,8 +80,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const path = `/blog/${p.slug}`;
   const mins = readingTime(postText(p));
   const related = relatedPosts(p, 3);
-  const service = getGroup(p.service.replace(/^\/practices\//, ""));
   const byline = p.author?.name ?? site.name;
+  // "Lightly edited in December 2026" or "Updated in December 2026 with recent data", from the date line
+  const note = p.dateLine.replace(/^First published [^.]+\.\s*/, "").replace(/\.$/, "");
 
   return (
     <>
@@ -93,12 +94,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <Breadcrumb items={[{ label: "Blog", href: "/blog" }, { label: topic?.name ?? "", href: `/blog/topic/${p.topic}` }]} />
               <h1 className="display mt-8 text-[2.1rem] leading-[1.08] md:text-[3.1rem] balance">{p.title}</h1>
               <div className="kicker mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-rule py-4 text-muted">
-                <span>By <Link href={p.author?.url ?? "/about"} className="text-fg hover:text-ember-ink" rel="author">{byline}</Link></span>
-                <span>Last updated <time dateTime={p.modified}>{formatDate(p.modified)}</time></span>
-                <Link href={`/blog/topic/${p.topic}`} className="text-ember-ink hover:underline">{topic?.name}</Link>
+                <span className="text-ember-ink">{topic?.name}</span>
+                <span>First published {formatDate(p.published)}</span>
+                <span>{note}</span>
                 <span>{mins} min read</span>
+                {/* byline and last-updated date: E-E-A-T signals for search and answer engines */}
+                <span>By <span className="text-fg">{byline}</span></span>
+                <span>Last updated <time dateTime={p.modified}>{formatDate(p.modified)}</time></span>
               </div>
-              <p className="mt-4 text-[0.92rem] italic text-muted">{p.dateLine}</p>
             </div>
           </div>
         </header>
@@ -147,11 +150,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 <Button href="/contact" size="lg">Get in touch</Button>
                 <Link href="/book" className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 px-6 font-medium text-white transition-colors hover:border-white">Book a strategy call</Link>
               </div>
-              {service && (
-                <p className="mt-6 text-[0.95rem] text-white/70">
-                  How we help: <Link href={p.service} className="text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">{service.name}</Link>
-                </p>
-              )}
             </aside>
           </div>
         </Section>
@@ -161,7 +159,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <Section band="sand" pad="tight">
           <div className="flex items-end justify-between gap-6">
             <h2 className="h3">More on {topic?.name.toLowerCase()}</h2>
-            <Link href={`/blog/topic/${p.topic}`} className="hidden items-center gap-1 text-[0.95rem] font-medium text-fg hover:text-ember-ink sm:inline-flex">All {topic?.name.toLowerCase()} articles <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href="/blog" className="hidden items-center gap-1 text-[0.95rem] font-medium text-fg hover:text-ember-ink sm:inline-flex">All articles <ArrowRight className="size-4" aria-hidden /></Link>
           </div>
           <ul className="mt-8 grid gap-5 md:grid-cols-3">
             {related.map((r) => (
