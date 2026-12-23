@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import blogLegacy from "@/content/blog/legacy.json";
 
 /** 301 map from the legacy WordPress site. Extend from the URL inventory before cutover. */
 const redirects: Record<string, string> = {
@@ -49,7 +50,7 @@ export function middleware(req: NextRequest) {
     "/practices/expotofunnel": "https://expotofunnel.com/",
   };
   if (external[path]) return NextResponse.redirect(external[path], 301);
-  const target = redirects[path];
+  const target = redirects[path] ?? (blogLegacy as Record<string, string>)[path];
   if (target) {
     const url = req.nextUrl.clone();
     url.pathname = target;

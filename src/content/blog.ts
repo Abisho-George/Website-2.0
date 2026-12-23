@@ -1,7 +1,7 @@
 /**
- * The LeadStrategus blog: 58 editorial posts, first published between 2018
+ * The LeadStrategus blog: 130 editorial posts, first published between 2018
  * and 2024 and edited in December 2026. The posts live in blog/posts.json,
- * converted from the editorial PDF; images are in /public/blog.
+ * converted from the illustrated editorial Word file; images are in /public/blog.
  */
 import data from "./blog/posts.json";
 
