@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/ui/Section";
-import { PageHero } from "@/components/site/PageHero";
-import { IndexScene } from "@/components/visual/IndexScene";
 import { CTABand } from "@/components/site/Blocks";
 import { BlogIndex, type BlogCard } from "@/components/site/BlogIndex";
 import { smallSrc } from "@/lib/blog-images";
@@ -48,14 +46,21 @@ export default function BlogPage() {
           },
         ]}
       />
-      <PageHero
-        title={<>Notes from the <em>sales floor.</em></>}
-        lede="Practical writing on selling, sales leadership, marketing and go-to-market, with stories from founders who built something. Each piece was edited in December 2026 so the advice and the numbers still hold."
-        scene={<IndexScene mode="atlas" columns={topics.slice(0, 4).map((t) => ({ head: t.name, items: postsByDate.filter((p) => p.topic === t.slug).map((p) => p.title) }))} />}
-      />
+      <header className="border-b border-rule bg-paper pt-[var(--nav-h)]">
+        <div className="container-x pb-10 pt-12 md:pb-14 md:pt-20">
+          <div className="eyebrow">Blog</div>
+          <h1 className="display mt-4 text-[2.6rem] leading-[1.04] md:text-[4rem]">The LeadStrategus Blog</h1>
+          <p className="mt-5 max-w-2xl text-[1.05rem] leading-relaxed text-muted md:text-[1.15rem]">Practical writing on selling, sales leadership, marketing and go-to-market, with stories from founders who built something. Each piece was edited in December 2026 so the advice and the numbers still hold.</p>
+          <nav aria-label="Topics" className="mt-8 flex flex-wrap gap-2">
+            {topics.map((t) => (
+              <Link key={t.slug} href={`/blog/topic/${t.slug}`} className="rounded-full border border-rule px-4 py-2 text-[0.9rem] text-fg-soft transition-colors hover:border-fg hover:text-fg">{t.name}</Link>
+            ))}
+          </nav>
+        </div>
+      </header>
 
-      <Section className="hero-next">
-        <div className="eyebrow mb-6">Latest</div>
+      <Section className="!pt-10 md:!pt-14">
+        <div className="eyebrow mb-6">Latest article</div>
         <Link href={`/blog/${lead.slug}`} className="card group grid overflow-hidden md:grid-cols-12">
           <div className="aspect-[16/9] overflow-hidden border-b border-rule bg-sand md:col-span-7 md:aspect-auto md:border-b-0 md:border-r">
             {lead.thumb && (

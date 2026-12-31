@@ -944,3 +944,22 @@ html:not(.js) [data-reveal] { opacity: 1 !important; transform: none !important;
   content: ""; position: absolute; left: 0; top: .62em;
   width: .45em; height: .45em; border-radius: 2px; background: var(--color-ember);
 }
+
+/* ============================================================
+   Blog article: reading-first typography and the header image.
+   ============================================================ */
+.blog-lead {
+  font-size: 1.2rem; line-height: 1.65; color: var(--color-fg);
+}
+@media (min-width: 768px) { .blog-lead { font-size: 1.34rem; line-height: 1.6; } }
+.blog-article.prose-ls, .blog-article .prose-ls {
+  font-size: 1.0625rem; line-height: 1.8; max-width: none; color: var(--color-fg-soft);
+}
+@media (min-width: 768px) { .blog-article.prose-ls, .blog-article .prose-ls { font-size: 1.15rem; } }
+.blog-article .prose-ls > * + * { margin-top: 1.35em; }
+.blog-article h2 { font-size: 1.6rem; margin-top: 2.4em; scroll-margin-top: calc(var(--nav-h) + 24px); }
+@media (min-width: 768px) { .blog-article h2 { font-size: 1.9rem; } }
+.blog-article h3 { font-size: 1.3rem; }
+.blog-article .blog-figure { margin-block: 2.6em; }
+.blog-hero .blog-figure { margin: 0; }
+.blog-hero .blog-figure img { border-radius: var(--radius-lg); }
