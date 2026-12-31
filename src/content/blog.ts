@@ -15,7 +15,7 @@ import schemaData from "./blog/schema.json";
 export type Run = { t: string; b?: 1; i?: 1; href?: string };
 export type BlogImage = { src: string; w: number; h: number; alt: string };
 export type BlogBlock =
-  | { t: "p"; runs: Run[] }
+  | { t: "p" | "quote"; runs: Run[] }
   | { t: "h2" | "h3"; text: string }
   | { t: "ul" | "ol"; items: Run[][] }
   | ({ t: "img" } & BlogImage);
@@ -119,7 +119,7 @@ export const plainText = (runs: Run[]) => runs.map((r) => r.t).join("");
 export function postText(p: BlogPost) {
   const parts = [plainText(p.lead), ...p.facts.map(plainText)];
   for (const b of p.body) {
-    if (b.t === "p") parts.push(plainText(b.runs));
+    if (b.t === "p" || b.t === "quote") parts.push(plainText(b.runs));
     else if (b.t === "h2" || b.t === "h3") parts.push(b.text);
     else if (b.t === "ul" || b.t === "ol") parts.push(...b.items.map(plainText));
   }

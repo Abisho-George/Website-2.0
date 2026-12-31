@@ -963,3 +963,10 @@ html:not(.js) [data-reveal] { opacity: 1 !important; transform: none !important;
 .blog-article .blog-figure { margin-block: 2.6em; }
 .blog-hero .blog-figure { margin: 0; }
 .blog-hero .blog-figure img { border-radius: var(--radius-lg); }
+/* an example message quoted in a post: plain text with a rule, not a pull quote */
+.prose-ls blockquote.blog-quote {
+  font-family: inherit; font-size: inherit; line-height: inherit; font-weight: 400;
+  color: var(--color-fg); background: var(--color-sand);
+  border-left: 3px solid var(--color-fg); border-radius: 0 var(--radius-md, 8px) var(--radius-md, 8px) 0;
+  padding: 1em 1.3em;
+}

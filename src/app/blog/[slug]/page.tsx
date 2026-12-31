@@ -81,7 +81,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const path = `/blog/${p.slug}`;
   const mins = readingTime(postText(p));
   const related = relatedPosts(p, 3);
-  const byline = p.author?.name ?? site.name;
   // "Lightly edited in December 2026" or "Updated in December 2026 with recent data", from the date line
   const note = p.dateLine.replace(/^First published [^.]+\.\s*/, "").replace(/\.$/, "");
 
@@ -99,22 +98,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <div className="mx-auto max-w-[760px] text-center">
               <div className="flex justify-center"><Breadcrumb items={[{ label: "Blog", href: "/blog" }, { label: topic?.name ?? "", href: `/blog/topic/${p.topic}` }]} /></div>
               <h1 className="display mx-auto mt-6 text-[2.15rem] leading-[1.08] md:mt-8 md:text-[3.25rem] balance">{p.title}</h1>
-              {/* byline and dates: E-E-A-T signals for search and answer engines */}
-              <div className="mt-8 flex items-center justify-center gap-3 text-left">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/mark-sm.png" alt="LeadStrategus logo" width={44} height={44} loading="eager" className="size-11 rounded-full border border-rule bg-white p-1.5" />
-                <div className="text-[0.92rem] leading-snug">
-                  <div className="font-medium text-fg">By <span>{byline}</span></div>
-                  <div className="text-muted">
-                    <time dateTime={p.published}>{formatDate(p.published)}</time> · {mins} min read
-                  </div>
-                </div>
+              {/* dates; the author stays in the JSON-LD and meta tags */}
+              <div className="mt-7 text-[0.95rem] text-muted">
+                <time dateTime={p.published}>{formatDate(p.published)}</time> · {mins} min read
               </div>
             </div>
           </div>
           {hero && (
             <div className="container-x mt-10 md:mt-14">
-              <div className="blog-hero mx-auto max-w-[1000px]"><BlogFigure img={hero} priority sizes="(min-width: 1080px) 1000px, calc(100vw - 40px)" /></div>
+              <div className="blog-hero mx-auto max-w-[1000px]" style={{ maxWidth: Math.min(1000, hero.w) }}><BlogFigure img={hero} priority sizes="(min-width: 1080px) 1000px, calc(100vw - 40px)" /></div>
             </div>
           )}
         </header>
@@ -134,7 +126,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <div id="post-body" className="mx-auto w-full max-w-[720px] min-w-0">
               <div className="kicker flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-rule pb-4 text-muted">
                 <span>First published {formatDate(p.published)}</span>
-                <span>{note}</span>
+                {note && <span>{note}</span>}
                 <span>Last updated <time dateTime={p.modified}>{formatDate(p.modified)}</time></span>
               </div>
 
@@ -177,17 +169,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-rule py-5">
                 <span className="kicker text-muted">Share this article</span>
                 <ShareBar url={url} title={p.title} />
-              </div>
-
-              <div className="mt-10 flex gap-5 rounded-[var(--radius-lg)] border border-rule p-6 md:p-7">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/brand/mark-sm.png" alt="LeadStrategus logo" width={56} height={56} loading="lazy" className="size-14 shrink-0 rounded-full border border-rule bg-white p-2" />
-                <div>
-                  <div className="kicker text-muted">Written by</div>
-                  <div className="mt-1 font-display text-[1.2rem] font-semibold tracking-tight text-fg">{byline}</div>
-                  <p className="mt-2 text-[0.96rem] leading-relaxed text-muted">{site.description}</p>
-                  <Link href="/about" className="mt-3 inline-flex items-center gap-1 text-[0.92rem] font-medium text-fg hover:text-ember-ink">About LeadStrategus <ArrowRight className="size-4" aria-hidden /></Link>
-                </div>
               </div>
 
               <aside className="mt-10 rounded-[var(--radius-lg)] bg-ink p-7 text-white md:p-10">

@@ -68,6 +68,7 @@ export function BlogBody({ blocks, eagerFirst = false, skipSrc }: { blocks: Blog
       {blocks.map((b, i) => {
         switch (b.t) {
           case "p": return <p key={i}><Runs runs={b.runs} /></p>;
+          case "quote": return <blockquote key={i} className="blog-quote"><p><Runs runs={b.runs} /></p></blockquote>;
           case "h2": return <h2 key={i} id={ids[h++].id}>{b.text}</h2>;
           case "h3": return <h3 key={i}>{b.text}</h3>;
           case "ul": return <ul key={i}>{b.items.map((it, k) => <li key={k}><Runs runs={it} /></li>)}</ul>;
